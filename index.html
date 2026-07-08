@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitly App – 28-Day Challenge</title>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1546640610237888');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1546640610237888&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel Code -->
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --navy:#1D1B2E; --accent:#C9427A; --accent-hover:#F06292; --accent-soft:#FCE4EC;
+    --gray-card:#f5f0f3; --gray-border:#e8dde3; --text:#1a1a1a; --text-muted:#888;
+    --radius:16px; --max:480px;
+    --safe-bottom:env(safe-area-inset-bottom,0px); --safe-top:env(safe-area-inset-top,0px);
+  }
+  html { height:100%; overflow-x:hidden; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#fff; color:var(--text); min-height:100%; min-height:-webkit-fill-available; display:flex; flex-direction:column; align-items:center; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+
+  /* PROGRESS */
+  .progress-bar-wrap { position:fixed; top:0; left:0; right:0; height:4px; background:var(--gray-border); z-index:100; top:var(--safe-top); }
+  .progress-bar-fill { height:100%; background:var(--accent); transition:width 0.4s ease; }
+
+  /* BACK */
+  .back-btn { position:fixed; top:calc(10px + var(--safe-top)); left:16px; z-index:200; background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); display:none; padding:8px; min-width:44px; min-height:44px; }
+  .back-btn.visible { display:flex; align-items:center; }
+
+  /* WRAP */
+  .quiz-wrap { width:100%; max-width:var(--max); padding:calc(52px + var(--safe-top)) 16px calc(24px + var(--safe-bottom)); min-height:100vh; min-height:-webkit-fill-available; display:flex; flex-direction:column; }
+
+  /* SCREENS */
+  .screen { display:none; flex-direction:column; flex:1; }
+  .screen.active { display:flex; animation:fadeIn 0.2s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+  /* PILL */
+  .pill-header { display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:20px; flex-wrap:wrap; }
+  .pill { background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:600; padding:5px 12px; border-radius:20px; display:flex; align-items:center; gap:5px; }
+  .pill-sep,.pill-label { color:var(--text-muted); font-size:12px; font-weight:500; }
+
+  /* TYPOGRAPHY */
+  h1.quiz-title { font-size:clamp(20px,5.5vw,26px); font-weight:800; text-align:center; line-height:1.25; margin-bottom:8px; }
+  .quiz-subtitle { font-size:13px; color:var(--text-muted); text-align:center; margin-bottom:20px; }
+  h2.q-title { font-size:clamp(17px,4.5vw,20px); font-weight:700; text-align:center; line-height:1.3; margin-bottom:6px; }
+  .q-sub { font-size:12px; color:var(--text-muted); text-align:center; margin-bottom:18px; }
+  .intro-h2 { font-size:clamp(18px,5vw,22px); font-weight:800; text-align:center; margin-bottom:10px; }
+  .intro-p { font-size:13px; color:var(--text-muted); line-height:1.6; text-align:center; }
+  .highlight { color:var(--accent); }
+
+  /* IMAGES */
+  .intro-img { width:100%; border-radius:16px; object-fit:cover; margin-bottom:16px; max-height:240px; }
+  .community-img { width:100%; max-width:300px; border-radius:16px; object-fit:cover; margin:0 auto 20px; display:block; max-height:240px; }
+
+  /* S1 LAYOUT */
+  .s1-content { display:flex; align-items:flex-end; gap:12px; flex:1; margin-bottom:16px; min-height:0; }
+  .s1-img { flex:1; min-width:0; }
+  .s1-img img { width:100%; max-height:320px; object-fit:cover; object-position:top; border-radius:14px; }
+  .age-opts { display:flex; flex-direction:column; gap:10px; width:100%; max-width:200px; align-self:flex-end; flex-shrink:0; }
+  .age-btn { background:var(--accent); color:#fff; border:none; border-radius:var(--radius); padding:14px 16px; font-size:15px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:background 0.2s; min-height:52px; }
+  .age-btn:active { background:var(--accent-hover); transform:scale(0.98); }
+
+  /* OPTIONS */
+  .options { display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+  .opt { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-radius:var(--radius); background:var(--gray-card); cursor:pointer; border:2px solid transparent; transition:all 0.15s; font-size:15px; font-weight:600; user-select:none; min-height:52px; }
+  .opt:active { transform:scale(0.99); }
+  .opt.selected { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .opt.selected .opt-check { background:#fff; color:var(--accent); }
+  .opt .emoji { font-size:20px; flex-shrink:0; }
+  .opt .opt-left { display:flex; align-items:center; gap:10px; }
+  .opt-check { width:26px; height:26px; border-radius:50%; background:var(--gray-border); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--text-muted); flex-shrink:0; transition:all 0.15s; }
+
+  .opt-body { display:flex; align-items:center; justify-content:space-between; padding:8px 10px 8px 14px; border-radius:var(--radius); background:var(--gray-card); cursor:pointer; border:2px solid transparent; transition:all 0.15s; font-size:14px; font-weight:600; user-select:none; gap:8px; min-height:56px; }
+  .opt-body:active { transform:scale(0.99); }
+  .opt-body.selected { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .opt-body.selected .opt-check { background:#fff; color:var(--accent); }
+  .opt-body img { width:52px; height:68px; object-fit:cover; border-radius:8px; flex-shrink:0; }
+  .opt-body .opt-left { display:flex; align-items:center; gap:10px; flex:1; }
+
+  /* ZONES */
+  .zones-wrap { display:flex; align-items:flex-start; gap:10px; margin-bottom:20px; }
+  .zones-opts { display:flex; flex-direction:column; gap:8px; flex:1; }
+  .zones-opts .opt { font-size:13px; padding:12px; min-height:48px; }
+  .zones-body-img { width:90px; flex-shrink:0; }
+  .zones-body-img img { width:100%; border-radius:10px; object-fit:cover; }
+
+  /* NUMERIC */
+  .num-unit-toggle { display:flex; background:var(--gray-card); border-radius:30px; padding:4px; gap:4px; width:fit-content; margin:0 auto 20px; }
+  .unit-btn { padding:9px 24px; border-radius:26px; border:none; font-size:14px; font-weight:600; cursor:pointer; background:transparent; color:var(--text-muted); transition:all 0.2s; min-height:44px; }
+  .unit-btn.active { background:var(--navy); color:#fff; }
+  .num-display { font-size:clamp(52px,16vw,72px); font-weight:800; text-align:center; letter-spacing:-2px; line-height:1; margin-bottom:12px; display:flex; align-items:baseline; justify-content:center; gap:4px; }
+  .num-display input[type=number] { border:none; outline:none; font-size:clamp(52px,16vw,72px); font-weight:800; width:140px; text-align:right; background:transparent; letter-spacing:-2px; -moz-appearance:textfield; }
+  .num-display input[type=number]::-webkit-inner-spin-button,
+  .num-display input[type=number]::-webkit-outer-spin-button { display:none; }
+  .num-unit { font-size:clamp(24px,7vw,34px); font-weight:400; color:var(--text-muted); }
+  .slider-wrap { padding:4px 4px 0; margin-bottom:20px; }
+  input[type=range] { width:100%; accent-color:var(--accent); height:6px; cursor:pointer; -webkit-appearance:none; appearance:none; background:var(--gray-border); border-radius:3px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:26px; height:26px; border-radius:50%; background:var(--navy); cursor:pointer; border:3px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.2); }
+
+  /* INFO BOX */
+  .info-box { background:var(--gray-card); border-radius:14px; padding:12px 14px; display:flex; align-items:flex-start; gap:10px; margin-bottom:14px; font-size:13px; }
+  .info-box .icon { font-size:20px; flex-shrink:0; }
+  .info-box strong { color:var(--accent); display:block; margin-bottom:3px; font-size:12px; }
+  .info-box p { color:var(--text-muted); line-height:1.5; font-size:12px; }
+
+  /* CONSENT */
+  .consent { display:flex; align-items:flex-start; gap:10px; font-size:11px; color:var(--text-muted); line-height:1.5; margin-bottom:14px; }
+  .consent input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; flex-shrink:0; margin-top:1px; cursor:pointer; }
+  .consent a { color:var(--accent); }
+
+  /* TEXT INPUTS */
+  .text-input-wrap { margin-bottom:18px; position:relative; }
+  .text-input-wrap input { width:100%; border:2px solid var(--gray-border); border-radius:var(--radius); padding:16px 44px; font-size:16px; outline:none; transition:border-color 0.2s; -webkit-appearance:none; appearance:none; }
+  .text-input-wrap input:focus { border-color:var(--accent); }
+  .text-input-wrap .input-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:18px; color:var(--text-muted); }
+  .text-input-wrap .input-count { position:absolute; right:14px; bottom:12px; font-size:11px; color:var(--text-muted); }
+  .text-input-wrap .input-clear { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--text-muted); cursor:pointer; padding:8px; }
+
+  /* DATE */
+  .date-input { border:2px solid var(--gray-border); border-radius:var(--radius); padding:16px 18px; font-size:16px; width:100%; outline:none; margin-bottom:8px; transition:border-color 0.2s; -webkit-appearance:none; appearance:none; background:#fff; }
+  .date-input:focus { border-color:var(--accent); }
+  .skip-link { text-align:center; font-size:14px; color:var(--text-muted); cursor:pointer; display:block; margin-top:10px; text-decoration:underline; padding:12px; min-height:44px; }
+
+  /* BUTTONS */
+  .btn-primary { width:100%; background:var(--navy); color:#fff; border:none; border-radius:var(--radius); padding:17px; font-size:16px; font-weight:700; cursor:pointer; transition:opacity 0.15s; margin-top:auto; min-height:54px; -webkit-appearance:none; }
+  .btn-primary:active { opacity:0.85; transform:scale(0.99); }
+  .btn-accent { width:100%; background:var(--accent); color:#fff; border:none; border-radius:var(--radius); padding:17px; font-size:16px; font-weight:700; cursor:pointer; transition:opacity 0.15s; min-height:54px; -webkit-appearance:none; }
+  .btn-accent:active { opacity:0.85; transform:scale(0.99); }
+
+  /* PROFILE */
+  .profile-card { background:#fff; border:1px solid var(--gray-border); border-radius:16px; padding:14px; margin-bottom:14px; }
+  .imc-bar-wrap { margin:10px 0 6px; }
+  .imc-bar { height:10px; border-radius:10px; background:linear-gradient(to right,#4CAF50 0%,#8BC34A 30%,#FFC107 55%,#FF5722 80%,#d32f2f 100%); position:relative; }
+  .imc-marker { position:absolute; top:-4px; width:18px; height:18px; border-radius:50%; background:var(--navy); border:3px solid #fff; transform:translateX(-50%); transition:left 0.5s; }
+  .imc-labels { display:flex; justify-content:space-between; font-size:9px; color:var(--text-muted); margin-top:4px; text-transform:uppercase; }
+  .imc-bubble { position:absolute; top:-32px; transform:translateX(-50%); background:var(--navy); color:#fff; font-size:10px; font-weight:700; padding:3px 7px; border-radius:7px; white-space:nowrap; }
+  .imc-bubble::after { content:''; position:absolute; bottom:-5px; left:50%; transform:translateX(-50%); border:5px solid transparent; border-top-color:var(--navy); border-bottom:none; }
+  .profile-row { display:flex; align-items:flex-start; gap:8px; margin:8px 0; }
+  .profile-row .pr-icon { font-size:18px; }
+  .profile-row .pr-label { font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; }
+  .profile-row .pr-val { font-size:14px; font-weight:700; }
+  .green-box { background:#fce4ec; border-radius:12px; padding:12px 14px; display:flex; gap:10px; margin-bottom:14px; font-size:13px; }
+  .green-box strong { color:var(--accent); display:block; margin-bottom:3px; font-size:12px; }
+  .green-box p { color:var(--text-muted); line-height:1.5; font-size:12px; }
+
+  /* LOADER */
+  .loader-screen { display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; gap:20px; }
+  .circle-progress { position:relative; width:150px; height:150px; }
+  .circle-progress svg { transform:rotate(-90deg); }
+  .circle-track { fill:none; stroke:var(--gray-border); stroke-width:12; }
+  .circle-fill { fill:none; stroke:var(--accent); stroke-width:12; stroke-linecap:round; transition:stroke-dashoffset 0.1s; }
+  .circle-pct { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:800; }
+  .loader-label { font-size:18px; font-weight:700; color:var(--accent); }
+
+  /* PAYWALL */
+  .plan-card { border:2px solid var(--gray-border); border-radius:var(--radius); padding:14px 16px; display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; cursor:pointer; transition:all 0.15s; min-height:64px; }
+  .plan-card:active { transform:scale(0.99); }
+  .plan-card.selected { border-color:var(--accent); background:#FCE4EC; }
+  .plan-card .plan-name { font-size:14px; font-weight:700; }
+  .guarantee { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); margin-bottom:14px; }
+  .plan-summary { background:var(--gray-card); border-radius:var(--radius); padding:14px; margin-bottom:14px; }
+  .plan-check { display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:6px; color:var(--text-muted); }
+  .plan-check .ck { color:var(--accent); font-size:16px; }
+  .get-item { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+  .gi-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .gi-blue{background:#dbeafe;} .gi-green{background:#dcfce7;} .gi-purple{background:#ede9fe;} .gi-pink{background:#fce7f3;}
+  .get-item .gi-text strong { font-size:13px; font-weight:700; display:block; }
+  .get-item .gi-text span { font-size:12px; color:var(--text-muted); }
+  .guarantee-banner { background:var(--gray-card); border-radius:var(--radius); padding:18px; text-align:center; margin:16px 0; }
+  .guarantee-banner .gb-badge { font-size:36px; margin-bottom:8px; }
+  .guarantee-banner h4 { font-size:16px; font-weight:800; margin-bottom:8px; }
+  .guarantee-banner p { font-size:12px; color:var(--text-muted); line-height:1.6; }
+  .legal-links { text-align:center; font-size:10px; color:var(--text-muted); margin-top:14px; padding-bottom:8px; }
+  .legal-links a { color:var(--text-muted); margin:0 4px; }
+
+  /* FOOTER */
+  .quiz-footer { font-size:11px; color:var(--text-muted); text-align:center; margin-top:14px; line-height:1.6; }
+  .quiz-footer a { color:var(--text-muted); }
+  .quiz-footer .check { color:var(--accent); margin-right:4px; }
+
+  /* SMALL PHONES */
+  @media (max-width:374px) {
+    .quiz-wrap { padding-left:12px; padding-right:12px; }
+    h1.quiz-title { font-size:18px; }
+    h2.q-title { font-size:16px; }
+    .age-btn { font-size:13px; padding:12px 14px; }
+    .age-opts { max-width:180px; }
+    .opt { font-size:13px; padding:12px; }
+    .opt-body { font-size:13px; }
+    .opt-body img { width:44px; height:58px; }
+    .intro-img { max-height:200px; }
+    .num-display input[type=number] { width:120px; }
+    .btn-primary,.btn-accent { padding:15px; font-size:15px; }
+  }
+  /* LANDSCAPE */
+  @media (max-height:500px) and (orientation:landscape) {
+    .intro-img { max-height:160px; }
+    .community-img { max-height:160px; }
+    .s1-img img { max-height:220px; }
+    .quiz-wrap { padding-top:44px; }
+    .num-display { font-size:44px; }
+    .num-display input[type=number] { font-size:44px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+<button class="back-btn" id="backBtn" onclick="goBack()">&#8592;</button>
+
+<div class="quiz-wrap">
+
+<!-- S1: Cover -->
+<div class="screen active" id="s1">
+  <div class="pill-header">
+    <div class="pill">⭐ 3-minute quiz</div>
+    <span class="pill-sep">|</span>
+    <span class="pill-label">BY YOUR AGE</span>
+  </div>
+  <h1 class="quiz-title">28-Day Tai Chi Indoor Walking Challenge<br>to Lose Weight</h1>
+  <p class="quiz-subtitle">Take the quiz and get your plan</p>
+  <div class="s1-content">
+    <div class="s1-img">
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011044_92cea7f0-76c2-4da4-b14c-97a7775610a2.png" alt="Fitness woman">
+    </div>
+    <div class="age-opts">
+      <button class="age-btn" onclick="selectAge('18-29')">18–29 yrs <span>→</span></button>
+      <button class="age-btn" onclick="selectAge('30-39')">30–39 yrs <span>→</span></button>
+      <button class="age-btn" onclick="selectAge('40-49')">40–49 yrs <span>→</span></button>
+      <button class="age-btn" onclick="selectAge('50+')">50+ yrs <span>→</span></button>
+    </div>
+  </div>
+  <div class="quiz-footer">
+    <span class="check">✔</span>By continuing, you accept our <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>. You also accept the use of cookies as described in our <a href="#">Cookie Policy</a>.
+  </div>
+</div>
+
+<!-- S2: Community -->
+<div class="screen" id="s2">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+    <img class="community-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_012150_cc0f03e3-2098-4e1a-a817-98f766f91139.png" alt="Community">
+    <h2 class="intro-h2">Start your wellness journey today!</h2>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S3: Welcome Tai Chi -->
+<div class="screen" id="s3">
+  <div style="flex:1;display:flex;flex-direction:column;">
+    <img class="intro-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_012129_cb6a247a-ace9-46c4-b376-3f1632fd2e79.png" alt="Tai Chi Indoor">
+    <h2 class="intro-h2">Welcome to your Tai Chi Indoor Walking experience!</h2>
+    <p class="intro-p" style="margin-top:10px;"><span class="highlight">A mindful walking practice inspired by Tai Chi</span> — to improve balance, mobility, and overall wellbeing from home.</p>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S4: Main Goal (multi) -->
+<div class="screen" id="s4">
+  <h2 class="q-title">What is your main goal?</h2>
+  <p class="q-sub">You can select multiple goals</p>
+  <div class="options" id="opts4">
+    <div class="opt-body" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Lose weight</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011049_667bb331-7695-4f26-867d-b528e1a2d331.png" alt="">
+    </div>
+    <div class="opt-body" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Improve heart health</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011044_92cea7f0-76c2-4da4-b14c-97a7775610a2.png" alt="">
+    </div>
+    <div class="opt-body" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Tone and firm up</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011105_3d645036-c61f-4898-943a-6dcd0ebd1aef.png" alt="">
+    </div>
+    <div class="opt-body" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Reduce biological age</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_012142_cbb6e648-1335-4cba-bbde-685509592edb.png" alt="">
+    </div>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S5: Body Type -->
+<div class="screen" id="s5">
+  <h2 class="q-title">How would you describe your body type?</h2>
+  <div class="options" id="opts5" style="margin-top:20px;">
+    <div class="opt-body" onclick="selectSingle(this,'opts5');setTimeout(goNext,350)">
+      <div class="opt-left"><span style="font-weight:600;">Average build</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011100_6699c14c-b849-463c-857e-4890729ab1d0.png" alt="">
+    </div>
+    <div class="opt-body" onclick="selectSingle(this,'opts5');setTimeout(goNext,350)">
+      <div class="opt-left"><span style="font-weight:600;">Slightly overweight</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011049_667bb331-7695-4f26-867d-b528e1a2d331.png" alt="">
+    </div>
+    <div class="opt-body" onclick="selectSingle(this,'opts5');setTimeout(goNext,350)">
+      <div class="opt-left"><span style="font-weight:600;">Overweight</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011055_da646ce3-5d3c-4017-95e3-4cffccdbb32a.png" alt="">
+    </div>
+  </div>
+</div>
+
+<!-- S6: Ideal Body -->
+<div class="screen" id="s6">
+  <h2 class="q-title">What is your ideal body?</h2>
+  <div class="options" id="opts6" style="margin-top:20px;">
+    <div class="opt-body" onclick="selectSingle(this,'opts6');setTimeout(goNext,350)">
+      <div class="opt-left"><span style="font-weight:600;">Slim</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011100_6699c14c-b849-463c-857e-4890729ab1d0.png" alt="">
+    </div>
+    <div class="opt-body" onclick="selectSingle(this,'opts6');setTimeout(goNext,350)">
+      <div class="opt-left"><span style="font-weight:600;">Toned</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011105_3d645036-c61f-4898-943a-6dcd0ebd1aef.png" alt="">
+    </div>
+    <div class="opt-body" onclick="selectSingle(this,'opts6');setTimeout(goNext,350)">
+      <div class="opt-left"><span style="font-weight:600;">Curvy</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011108_727728c0-d59c-4aac-9b31-53d9d47228a5.png" alt="">
+    </div>
+  </div>
+</div>
+
+<!-- S7: Tai Chi Familiarity -->
+<div class="screen" id="s7">
+  <h2 class="q-title">Are you familiar with Tai Chi Indoor Walking?</h2>
+  <div class="options" id="opts7" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts7');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Yes, I practice regularly</span></div><span class="emoji">😎</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts7');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Yes, I've tried it</span></div><span class="emoji">🤔</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts7');setTimeout(goNext,350)">
+      <div class="opt-left"><span>No, I've never tried it</span></div><span class="emoji">🙅</span>
+    </div>
+  </div>
+</div>
+
+<!-- S8: Discover the Power -->
+<div class="screen" id="s8">
+  <div style="flex:1;display:flex;flex-direction:column;">
+    <img class="intro-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_012135_8baf7cb0-858f-4a7e-a004-59eb3ea6cab3.png" alt="Tai Chi power">
+    <h2 class="intro-h2">Discover the power of Tai Chi Indoor Walking</h2>
+    <p class="intro-p" style="margin-top:10px;">This program combines the <span class="highlight">mindful flow of Tai Chi with gentle walking</span> — a soft movement practice that can support balance, mobility, and overall wellbeing.</p>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S9: Target Zones (multi) -->
+<div class="screen" id="s9">
+  <h2 class="q-title">What are your target zones?</h2>
+  <p class="q-sub">You can select multiple</p>
+  <div class="zones-wrap">
+    <div class="zones-opts" id="opts9">
+      <div class="opt" onclick="toggleMulti(this)">
+        <div class="opt-left"><div class="opt-check">+</div><span>Arms</span></div>
+      </div>
+      <div class="opt" onclick="toggleMulti(this)">
+        <div class="opt-left"><div class="opt-check">+</div><span>Abdomen</span></div>
+      </div>
+      <div class="opt" onclick="toggleMulti(this)">
+        <div class="opt-left"><div class="opt-check">+</div><span>Glutes</span></div>
+      </div>
+      <div class="opt" onclick="toggleMulti(this)">
+        <div class="opt-left"><div class="opt-check">+</div><span>Legs</span></div>
+      </div>
+    </div>
+    <div class="zones-body-img">
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_012147_c3da00d0-4065-43bd-9ad8-972e93044ff2.png" alt="Body zones">
+    </div>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S10: Best Shape -->
+<div class="screen" id="s10">
+  <h2 class="q-title">When were you last in the best shape of your life?</h2>
+  <div class="options" id="opts10" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts10');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Less than 1 year ago</span></div><span class="emoji">🤔</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts10');setTimeout(goNext,350)">
+      <div class="opt-left"><span>1–2 years ago</span></div><span class="emoji">😄</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts10');setTimeout(goNext,350)">
+      <div class="opt-left"><span>More than 3 years ago</span></div><span class="emoji">🥹</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts10');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Never</span></div><span class="emoji">✖️</span>
+    </div>
+  </div>
+</div>
+
+<!-- S11: You're Amazing! -->
+<div class="screen" id="s11">
+  <div style="flex:1;display:flex;flex-direction:column;">
+    <img class="intro-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_012138_95205406-b7fc-4e77-a940-5a42aeb0ae50.png" alt="Exercise">
+    <h2 class="intro-h2">You're amazing!</h2>
+    <p class="intro-p" style="margin-top:8px;color:var(--accent);">Many people struggle with the fear of not being good enough. This program focuses on building confidence with every session.</p>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S12: Activity Level -->
+<div class="screen" id="s12">
+  <h2 class="q-title">What is your activity level?</h2>
+  <div class="options" id="opts12" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts12');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Advanced</span></div><span class="emoji">😎</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts12');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Intermediate</span></div><span class="emoji">🤔</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts12');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Beginner</span></div><span class="emoji">🌟</span>
+    </div>
+  </div>
+</div>
+
+<!-- S13: Flexibility -->
+<div class="screen" id="s13">
+  <h2 class="q-title">How flexible are you?</h2>
+  <div class="options" id="opts13" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts13');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Quite flexible</span></div><span class="emoji">💪</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts13');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Just getting started</span></div><span class="emoji">👍</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts13');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Not very flexible</span></div><span class="emoji">👌</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts13');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Not sure</span></div><span class="emoji">💪</span>
+    </div>
+  </div>
+</div>
+
+<!-- S14: Exercise Frequency -->
+<div class="screen" id="s14">
+  <h2 class="q-title">How often do you exercise?</h2>
+  <div class="options" id="opts14" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts14');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Almost every day</span></div><span class="emoji">👍</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts14');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Several times a week</span></div><span class="emoji">👌</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts14');setTimeout(goNext,350)">
+      <div class="opt-left"><span>A few times a month</span></div><span class="emoji">🤔</span>
+    </div>
+  </div>
+</div>
+
+<!-- S15: Stairs -->
+<div class="screen" id="s15">
+  <h2 class="q-title">How do you feel after climbing a flight of stairs?</h2>
+  <div class="options" id="opts15" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts15');setTimeout(goNext,350)">
+      <div class="opt-left"><span>I'm out of breath</span></div><span class="emoji">🙅</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts15');setTimeout(goNext,350)">
+      <div class="opt-left"><span>A bit winded, but I'm okay</span></div><span class="emoji">🥹</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts15');setTimeout(goNext,350)">
+      <div class="opt-left"><span>I feel fine after one flight</span></div><span class="emoji">👌</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts15');setTimeout(goNext,350)">
+      <div class="opt-left"><span>I can easily climb 3–5 flights</span></div><span class="emoji">💪</span>
+    </div>
+  </div>
+</div>
+
+<!-- S16: Walking Frequency -->
+<div class="screen" id="s16">
+  <h2 class="q-title">How often do you go for a walk?</h2>
+  <div class="options" id="opts16" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts16');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Almost every day</span></div><span class="emoji">💪</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts16');setTimeout(goNext,350)">
+      <div class="opt-left"><span>2–3 times a week</span></div><span class="emoji">👍</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts16');setTimeout(goNext,350)">
+      <div class="opt-left"><span>About once a month</span></div><span class="emoji">👌</span>
+    </div>
+  </div>
+</div>
+
+<!-- S17: Physical Issues (multi) -->
+<div class="screen" id="s17">
+  <h2 class="q-title">Do you have issues with any of the following?</h2>
+  <div class="options" id="opts17" style="margin-top:20px;">
+    <div class="opt-body" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Sensitive back</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011144_7f5f7ef8-4692-46d2-9645-1065307d794b.png" alt="">
+    </div>
+    <div class="opt-body" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Sensitive knees</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011116_0ec51218-bfab-41ac-8af2-8809b62d02ab.png" alt="">
+    </div>
+    <div class="opt-body" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Sensitive elbows</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011119_a0aa1153-545a-48d6-99e4-cde335c69882.png" alt="">
+    </div>
+    <div class="opt-body" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>None of the above</span></div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011122_88f931e2-6849-4850-9667-e6b9b0eb9504.png" alt="">
+    </div>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S18: Work Schedule -->
+<div class="screen" id="s18">
+  <h2 class="q-title">What is your work schedule?</h2>
+  <div class="options" id="opts18" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts18');setTimeout(goNext,350)">
+      <div class="opt-left"><span>9 to 5</span></div><span class="emoji">☀️</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts18');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Night shifts</span></div><span class="emoji">🌙</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts18');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Pretty flexible</span></div><span class="emoji">🙂</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts18');setTimeout(goNext,350)">
+      <div class="opt-left"><span>I'm retired</span></div><span class="emoji">🌴</span>
+    </div>
+  </div>
+</div>
+
+<!-- S19: Typical Day -->
+<div class="screen" id="s19">
+  <h2 class="q-title">How would you describe your typical day?</h2>
+  <div class="options" id="opts19" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts19');setTimeout(goNext,350)">
+      <div class="opt-left"><span>I'm on my feet all day</span></div><span class="emoji">🚶</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts19');setTimeout(goNext,350)">
+      <div class="opt-left"><span>I take active breaks</span></div><span class="emoji">✌️</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts19');setTimeout(goNext,350)">
+      <div class="opt-left"><span>I sit most of the day</span></div><span class="emoji">👩‍💻</span>
+    </div>
+  </div>
+</div>
+
+<!-- S20: Sleep -->
+<div class="screen" id="s20">
+  <h2 class="q-title">How much do you usually sleep?</h2>
+  <div class="options" id="opts20" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts20');setTimeout(goNext,350)">
+      <div class="opt-left"><span>Less than 5 hours</span></div><span class="emoji">😴</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts20');setTimeout(goNext,350)">
+      <div class="opt-left"><span>About 5–6 hours</span></div><span class="emoji">💤</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts20');setTimeout(goNext,350)">
+      <div class="opt-left"><span>A solid 7–8 hours</span></div><span class="emoji">💪</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts20');setTimeout(goNext,350)">
+      <div class="opt-left"><span>I love sleeping more than 8 hours</span></div><span class="emoji">😎</span>
+    </div>
+  </div>
+</div>
+
+<!-- S21: Water -->
+<div class="screen" id="s21">
+  <h2 class="q-title">How much water do you drink daily?</h2>
+  <div class="options" id="opts21" style="margin-top:20px;">
+    <div class="opt" onclick="selectSingle(this,'opts21');setTimeout(goNext,350)">
+      <div class="opt-left"><span>About 2 glasses (16 oz)</span></div><span class="emoji">💧</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts21');setTimeout(goNext,350)">
+      <div class="opt-left"><span>2–6 glasses (17–51 oz)</span></div><span class="emoji">💦</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts21');setTimeout(goNext,350)">
+      <div class="opt-left"><span>More than 6 glasses (51 oz+)</span></div><span class="emoji">😎</span>
+    </div>
+    <div class="opt" onclick="selectSingle(this,'opts21');setTimeout(goNext,350)">
+      <div class="opt-left"><span>I only drink coffee or tea</span></div><span class="emoji">☕</span>
+    </div>
+  </div>
+</div>
+
+<!-- S22: Bad Habits (multi) -->
+<div class="screen" id="s22">
+  <h2 class="q-title">Do you have any bad habits?</h2>
+  <div class="options" id="opts22" style="margin-top:16px;">
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>I struggle to get enough sleep</span></div><span class="emoji">😴</span>
+    </div>
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>I find it hard to cut down on sugar</span></div><span class="emoji">🍫</span>
+    </div>
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>I'm addicted to sodas</span></div><span class="emoji">🥤</span>
+    </div>
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>I eat too much salty food</span></div><span class="emoji">🧂</span>
+    </div>
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>I snack at midnight</span></div><span class="emoji">🌙</span>
+    </div>
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>None of the above</span></div><span>✖️</span>
+    </div>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S23: Life Events (multi) -->
+<div class="screen" id="s23">
+  <h2 class="q-title">Has any life event caused you to gain weight?</h2>
+  <div class="options" id="opts23" style="margin-top:16px;">
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Marriage or relationship</span></div><span class="emoji">💑</span>
+    </div>
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Busy work schedule</span></div><span class="emoji">👩‍💻</span>
+    </div>
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Stress or mental health</span></div><span class="emoji">🤯</span>
+    </div>
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Pregnancy</span></div><span class="emoji">🤰</span>
+    </div>
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>Medication or hormonal disorder</span></div><span class="emoji">💊</span>
+    </div>
+    <div class="opt" onclick="toggleMulti(this)">
+      <div class="opt-left"><div class="opt-check">+</div><span>No similar event</span></div>
+    </div>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S24: You Can Always Change -->
+<div class="screen" id="s24">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+    <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_012154_e71d93b6-a016-4ac3-b5af-cd095ef598b1.png" style="width:100%;border-radius:16px;object-fit:cover;max-height:240px;margin-bottom:10px;" alt="Transformation">
+    <p style="font-size:11px;color:var(--text-muted);margin-bottom:14px;">Results may vary.</p>
+    <h2 class="intro-h2">You can always change your habits for the better</h2>
+    <p class="intro-p" style="margin-top:10px;color:var(--accent);">Major life changes often affect a person's weight. That's normal. This program is here to support you through the process.</p>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S25: Height -->
+<div class="screen" id="s25">
+  <h2 class="q-title">What is your height?</h2>
+  <div class="num-unit-toggle">
+    <button class="unit-btn active" id="heightIn" onclick="toggleUnit('height','in')">in</button>
+    <button class="unit-btn" id="heightCm" onclick="toggleUnit('height','cm')">cm</button>
+  </div>
+  <div class="num-display">
+    <input type="number" id="heightVal" value="" placeholder="–" min="39" max="87" oninput="userData.height=+this.value;document.getElementById('heightSlider').value=this.value;">
+    <span class="num-unit" id="heightUnit">in</span>
+  </div>
+  <div class="slider-wrap"><input type="range" id="heightSlider" min="39" max="87" value="65" oninput="document.getElementById('heightVal').value=this.value;userData.height=+this.value;"></div>
+  <div class="info-box">
+    <span class="icon">☝️</span>
+    <div><strong>Calculating your Body Mass Index</strong><p>BMI is widely used as a risk factor for the development or prevalence of various health problems.</p></div>
+  </div>
+  <div class="consent"><input type="checkbox" checked><span>I consent to the processing of my health data to provide services and personalize my experience. <a href="#">Privacy Policy</a>.</span></div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S26: Current Weight -->
+<div class="screen" id="s26">
+  <h2 class="q-title">What is your current weight?</h2>
+  <div class="num-unit-toggle">
+    <button class="unit-btn active" id="weightLbs" onclick="toggleUnit('weight','lbs')">lbs</button>
+    <button class="unit-btn" id="weightKg" onclick="toggleUnit('weight','kg')">kg</button>
+  </div>
+  <div class="num-display">
+    <input type="number" id="weightVal" value="" placeholder="–" min="66" max="440" oninput="userData.weight=+this.value;document.getElementById('weightSlider').value=this.value;updateBMI();">
+    <span class="num-unit" id="weightUnit">lbs</span>
+  </div>
+  <div class="slider-wrap"><input type="range" id="weightSlider" min="66" max="440" value="154" oninput="document.getElementById('weightVal').value=this.value;userData.weight=+this.value;updateBMI();"></div>
+  <div class="info-box" id="bmiBox">
+    <span class="icon">👏</span>
+    <div><strong id="bmiLabel">Your BMI is 27.3</strong><p id="bmiDesc">Small lifestyle changes can make a big difference in your health.</p></div>
+  </div>
+  <div class="consent"><input type="checkbox" checked><span>I consent to the processing of my health data to provide services and personalize my experience. <a href="#">Privacy Policy</a>.</span></div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S27: Ideal Weight -->
+<div class="screen" id="s27">
+  <h2 class="q-title">What would you consider your ideal weight?</h2>
+  <div class="num-unit-toggle">
+    <button class="unit-btn active" id="idealLbs" onclick="toggleUnit('ideal','lbs')">lbs</button>
+    <button class="unit-btn" id="idealKg" onclick="toggleUnit('ideal','kg')">kg</button>
+  </div>
+  <div class="num-display">
+    <input type="number" id="idealVal" value="" placeholder="–" min="66" max="440" oninput="userData.ideal=+this.value;document.getElementById('idealSlider').value=this.value;updateIdeal();">
+    <span class="num-unit" id="idealUnit">lbs</span>
+  </div>
+  <div class="slider-wrap"><input type="range" id="idealSlider" min="66" max="440" value="132" oninput="document.getElementById('idealVal').value=this.value;userData.ideal=+this.value;updateIdeal();"></div>
+  <div class="info-box">
+    <span class="icon">🍀</span>
+    <div><strong id="idealLabel" style="color:var(--accent);">IMPROVE HEALTH: lose 14% of your weight</strong><p id="idealDesc">Obesity-related health conditions improve with a weight loss of 10% or more.</p></div>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S28: Age -->
+<div class="screen" id="s28">
+  <h2 class="q-title">How old are you?</h2>
+  <div class="num-display" style="margin-top:30px;">
+    <input type="number" id="ageVal" value="" placeholder="–" min="18" max="90" oninput="document.getElementById('ageSlider').value=this.value;">
+  </div>
+  <div class="slider-wrap"><input type="range" id="ageSlider" min="18" max="90" value="35" oninput="document.getElementById('ageVal').value=this.value;"></div>
+  <div class="consent" style="margin-top:20px;"><input type="checkbox" checked><span>I consent to the processing of my health data to provide services and personalize my experience. <a href="#">Privacy Policy</a>.</span></div>
+  <button class="btn-primary" style="margin-top:auto;" onclick="goNext()">Next</button>
+</div>
+
+<!-- S29: Name -->
+<div class="screen" id="s29">
+  <h2 class="q-title">What is your name?</h2>
+  <div class="text-input-wrap" style="margin-top:30px;">
+    <input type="text" id="nameVal" placeholder="Your name" maxlength="20">
+    <span class="input-count" id="nameCount">0/20</span>
+  </div>
+  <div class="consent"><input type="checkbox" checked><span>I consent to the processing of my health data to provide services and personalize my experience. <a href="#">Privacy Policy</a>.</span></div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S30: Wellness Profile -->
+<div class="screen" id="s30">
+  <h2 class="q-title" id="profileTitle">This is your wellness profile</h2>
+  <div class="profile-card" style="position:relative;overflow:hidden;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:14px;font-weight:600;">Body Mass Index (BMI)</span>
+      <span style="font-size:13px;color:var(--accent);font-weight:600;" id="bmiTag">Normal – 21.5</span>
+    </div>
+    <div class="imc-bar-wrap">
+      <div class="imc-bar" style="position:relative;">
+        <div class="imc-bubble" id="imcBubble" style="left:30%;">Your BMI is 21.5</div>
+        <div class="imc-marker" id="imcMarker" style="left:30%;"></div>
+      </div>
+      <div class="imc-labels"><span>Normal</span><span>Overweight</span><span>Obese</span></div>
+    </div>
+    <div style="display:flex;gap:16px;margin-top:14px;">
+      <div style="flex:1;">
+        <div class="profile-row"><span class="pr-icon">🔄</span><div><div class="pr-label">Lifestyle</div><div class="pr-val" id="profileLifestyle">Active</div></div></div>
+        <div class="profile-row"><span class="pr-icon">🍴</span><div><div class="pr-label">Diet type</div><div class="pr-val" id="profileDiet">Balanced</div></div></div>
+        <div class="profile-row"><span class="pr-icon">🔥</span><div><div class="pr-label">Fitness motivation</div><div class="pr-val" id="profileMotiv">High</div></div></div>
+      </div>
+      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_011044_92cea7f0-76c2-4da4-b14c-97a7775610a2.png" style="width:80px;height:110px;object-fit:cover;object-position:top;border-radius:12px;align-self:flex-end;flex-shrink:0;">
+    </div>
+  </div>
+  <div class="green-box">
+    <span style="font-size:22px;">👌</span>
+    <div><strong id="greenBoxTitle">Good starting BMI to achieve a fit body</strong><p id="greenBoxText">Great job keeping your weight in a healthy range! Every step toward a healthier lifestyle counts.</p></div>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S31: Special Occasion -->
+<div class="screen" id="s31">
+  <h2 class="q-title">Is there a special occasion you want to lose weight for?</h2>
+  <div class="options" id="opts31" style="margin-top:16px;">
+    <div class="opt" onclick="selectSingle(this,'opts31');setTimeout(goNext,350)"><div class="opt-left"><span>Vacation</span></div><span class="emoji">🙂</span></div>
+    <div class="opt" onclick="selectSingle(this,'opts31');setTimeout(goNext,350)"><div class="opt-left"><span>Sporting event</span></div><span class="emoji">🥇</span></div>
+    <div class="opt" onclick="selectSingle(this,'opts31');setTimeout(goNext,350)"><div class="opt-left"><span>Beach trip</span></div><span class="emoji">👙</span></div>
+    <div class="opt" onclick="selectSingle(this,'opts31');setTimeout(goNext,350)"><div class="opt-left"><span>Wedding</span></div><span class="emoji">🍾</span></div>
+    <div class="opt" onclick="selectSingle(this,'opts31');setTimeout(goNext,350)"><div class="opt-left"><span>Family occasion</span></div><span class="emoji">👨‍👩‍👧</span></div>
+    <div class="opt" onclick="selectSingle(this,'opts31');setTimeout(goNext,350)"><div class="opt-left"><span>Reunion</span></div><span class="emoji">👊</span></div>
+    <div class="opt" onclick="selectSingle(this,'opts31');setTimeout(goNext,350)"><div class="opt-left"><span>No similar event</span></div><span>✖️</span></div>
+  </div>
+</div>
+
+<!-- S32: Event Date -->
+<div class="screen" id="s32">
+  <h2 class="q-title">When is your event?</h2>
+  <p class="q-sub">Your data will not be shared with third parties.</p>
+  <input type="date" class="date-input" id="eventDate" style="margin-top:20px;" value="2026-09-30">
+  <button class="btn-primary" style="margin-top:auto;" onclick="goNext()">Continue</button>
+  <a class="skip-link" onclick="goNext()">Skip this question</a>
+</div>
+
+<!-- S33: Loader -->
+<div class="screen" id="s33">
+  <div class="loader-screen">
+    <div class="circle-progress">
+      <svg viewBox="0 0 160 160" width="160" height="160">
+        <circle class="circle-track" cx="80" cy="80" r="68"/>
+        <circle class="circle-fill" id="circleArc" cx="80" cy="80" r="68" stroke-dasharray="427.26" stroke-dashoffset="427.26"/>
+      </svg>
+      <div class="circle-pct" id="loaderPct">0%</div>
+    </div>
+    <div class="loader-label">Almost ready…</div>
+  </div>
+</div>
+
+<!-- S34: Email -->
+<div class="screen" id="s34">
+  <h2 class="q-title">Enter your email to continue</h2>
+  <p class="q-sub">Your plan requires a paid subscription — you'll choose your plan in the next step</p>
+  <div class="text-input-wrap" style="margin-top:24px;">
+    <span class="input-icon">✉️</span>
+    <input type="email" id="emailVal" placeholder="your@email.com">
+    <span class="input-clear" onclick="document.getElementById('emailVal').value=''">✕</span>
+  </div>
+  <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:16px;">🛡️ Please review our <a href="#" style="color:var(--accent);">Privacy Policy</a> to understand how we use your data</p>
+  <button class="btn-primary" onclick="trackEmailAndNext()">Continue</button>
+</div>
+
+<!-- S35: Start Your Journey -->
+<div class="screen" id="s35">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+    <img class="intro-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_3EQn88yBsVOXHVizcxMYbDa9kMS/hf_20260627_012142_cbb6e648-1335-4cba-bbde-685509592edb.png" alt="Wellness">
+    <h2 class="intro-h2">Start your fitness journey and feel the difference!</h2>
+  </div>
+  <button class="btn-primary" onclick="goNext()">Continue</button>
+</div>
+
+<!-- S36: PAYWALL -->
+<div class="screen" id="s36">
+  <h3 id="planSection" style="font-size:20px;font-weight:800;text-align:center;margin-bottom:16px;">Choose your preferred plan</h3>
+  <div class="plan-card selected" onclick="selectPlan(this,'https://pay.hotmart.com/W106509527P?off=fwdf8r0n')">
+    <div>
+      <div class="plan-name">28-Day Plan</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">$10.54 &nbsp;<span style="text-decoration:line-through;">$61.99</span></div>
+    </div>
+    <div style="text-align:right;"><div style="font-size:22px;font-weight:800;">$0<span style="font-size:14px;">.38</span></div><div style="font-size:11px;color:var(--text-muted);">per day</div></div>
+  </div>
+  <div class="plan-card" onclick="selectPlan(this,'https://pay.hotmart.com/W106509527P?off=mnv4tl7e')">
+    <div>
+      <div class="plan-name">12-Week Plan</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">$20.75 &nbsp;<span style="text-decoration:line-through;">$82.99</span></div>
+    </div>
+    <div style="text-align:right;"><div style="font-size:22px;font-weight:800;">$0<span style="font-size:14px;">.22</span></div><div style="font-size:11px;color:var(--text-muted);">per day</div></div>
+  </div>
+  <div class="plan-card" onclick="selectPlan(this,'https://pay.hotmart.com/W106509527P?off=6yu9qyf8')">
+    <div>
+      <div class="plan-name">24-Week Plan</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">$31.50 &nbsp;<span style="text-decoration:line-through;">$104.99</span></div>
+    </div>
+    <div style="text-align:right;"><div style="font-size:22px;font-weight:800;">$0<span style="font-size:14px;">.17</span></div><div style="font-size:11px;color:var(--text-muted);">per day</div></div>
+  </div>
+  <div class="guarantee"><span style="color:var(--accent);font-size:16px;">✔</span><span>30-day money-back guarantee</span></div>
+  <p style="font-size:11px;color:var(--text-muted);line-height:1.5;margin-bottom:16px;">By selecting this, I accept the <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>. I also understand this is a subscription with automatic renewal.</p>
+  <button class="btn-accent" onclick="goHotmart()">Get my plan</button>
+
+  <div class="plan-summary" style="margin-top:20px;">
+    <h4 style="font-size:18px;font-weight:800;text-align:center;margin-bottom:14px;color:var(--accent);">Your Tai Chi Indoor Walking plan is ready!</h4>
+    <div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="font-size:18px;">🏆</span><div><div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;">Main goal</div><div style="font-size:15px;font-weight:700;">Lose weight</div></div></div>
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">📊</span><div><div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;">Fitness level</div><div style="font-size:15px;font-weight:700;">Medium</div></div></div>
+    </div>
+    <p style="font-size:13px;font-weight:600;margin-bottom:10px;">Your plan also focuses on</p>
+    <div class="plan-check"><span class="ck">✔</span> Self-confidence</div>
+    <div class="plan-check"><span class="ck">✔</span> More energy</div>
+    <div class="plan-check"><span class="ck">✔</span> Stress relief</div>
+    <div class="plan-check"><span class="ck">✔</span> Supporting your overall wellbeing</div>
+  </div>
+
+  <div style="margin:20px 0 16px;">
+    <h3 style="font-size:20px;font-weight:800;text-align:center;margin-bottom:16px;">What you get to reach your goals</h3>
+    <div class="get-item"><div class="gi-icon gi-blue">🏃</div><div class="gi-text"><strong>Tai Chi Indoor Walking Plan</strong><span>Mindful walking routines from home</span></div></div>
+    <div class="get-item"><div class="gi-icon gi-green">🥗</div><div class="gi-text"><strong>Exclusive nutrition & healthy lifestyle guides</strong><span>Advice tailored to your profile</span></div></div>
+    <div class="get-item"><div class="gi-icon gi-purple">📱</div><div class="gi-text"><strong>Easy-to-follow, flexible workout routine</strong><span>Anywhere, no equipment needed</span></div></div>
+    <div class="get-item"><div class="gi-icon gi-pink">❤️</div><div class="gi-text"><strong>Challenges and progress tracking</strong><span>Stay motivated with every milestone</span></div></div>
+  </div>
+
+  <h3 style="font-size:20px;font-weight:800;text-align:center;margin-bottom:16px;">Hey, make wellness part of your daily life!</h3>
+  <button class="btn-accent" style="margin-bottom:20px;" onclick="document.getElementById('planSection').scrollIntoView({behavior:'smooth'})">Get my plan</button>
+
+  <div class="guarantee-banner">
+    <div class="gb-badge">🛡️</div>
+    <h4>100% Money-Back Guarantee</h4>
+    <p>We want you to feel confident in your decision. If you're not satisfied with your experience, you may be entitled to a refund in accordance with our Refund Policy.</p>
+  </div>
+  <div class="legal-links"><a href="#">Terms of Use</a> · <a href="#">Privacy Policy</a> · <a href="#">Refund Policy</a><br>Copyright © 2026 Fitly. All rights reserved.</div>
+</div>
+
+</div><!-- /quiz-wrap -->
+
+<script>
+const TOTAL = 36;
+let current = 1;
+let history = [];
+const userData = { ageRange:'', height:65, weight:154, ideal:132, heightUnit:'in', weightUnit:'lbs', idealUnit:'lbs' };
+
+// ── META PIXEL SCREEN NAMES ──
+const screenNames = {
+  1:'quiz_start', 2:'community', 3:'welcome_tai_chi', 4:'main_goal',
+  5:'body_type', 6:'ideal_body', 7:'tai_chi_familiarity',
+  8:'discover_tai_chi', 9:'target_zones', 10:'best_shape', 11:'youre_amazing',
+  12:'activity_level', 13:'flexibility', 14:'exercise_frequency',
+  15:'stairs', 16:'walking_frequency', 17:'physical_issues',
+  18:'work_schedule', 19:'typical_day', 20:'sleep', 21:'water',
+  22:'bad_habits', 23:'life_events', 24:'change_habits',
+  25:'height', 26:'current_weight', 27:'ideal_weight', 28:'age',
+  29:'name', 30:'wellness_profile', 31:'special_occasion',
+  32:'event_date', 33:'calculating', 34:'email', 35:'start_journey',
+  36:'paywall'
+};
+
+function showScreen(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  document.getElementById('progressFill').style.width = ((n-1)/(TOTAL-1)*100)+'%';
+  document.getElementById('backBtn').classList.toggle('visible', n>1);
+  window.scrollTo(0,0);
+  if(n===33) startLoader();
+  if(n===30) renderProfile();
+  if(n===29){
+    const ni=document.getElementById('nameVal');
+    ni.oninput=function(){ document.getElementById('nameCount').textContent=this.value.length+'/20'; };
+  }
+  // ── META PIXEL: per-screen tracking ──
+  if(typeof fbq!=='undefined'){
+    fbq('trackCustom','QuizStep',{step:n, step_name:screenNames[n]||'step_'+n, language:'en'});
+    if(n===1)  fbq('track','ViewContent',{content_name:'Fitly Quiz Start EN', content_category:'quiz'});
+    if(n===4)  fbq('trackCustom','QuizGoalStep',{language:'en'});
+    if(n===25) fbq('trackCustom','QuizHealthData',{step:'height', language:'en'});
+    if(n===26) fbq('trackCustom','QuizHealthData',{step:'weight', language:'en'});
+    if(n===30) fbq('trackCustom','QuizProfileViewed',{language:'en'});
+    if(n===34) fbq('track','Lead',{content_name:'Fitly Quiz Completed EN', currency:'USD'});
+    if(n===36) fbq('track','ViewContent',{content_name:'Fitly Paywall EN', content_category:'pricing', currency:'USD'});
+  }
+}
+
+function goNext(){ history.push(current); current=Math.min(current+1,TOTAL); showScreen(current); }
+function goBack(){ if(history.length>0){ current=history.pop(); showScreen(current); } }
+function selectAge(r){ userData.ageRange=r; goNext(); }
+
+function selectSingle(el,groupId){
+  const parent=el.closest('.options')||el.parentElement;
+  parent.querySelectorAll('.opt,.opt-body').forEach(o=>{
+    o.classList.remove('selected');
+    const ic=o.querySelector('.opt-check'); if(ic) ic.textContent='+';
+  });
+  el.classList.add('selected');
+  const ic=el.querySelector('.opt-check'); if(ic) ic.textContent='✔';
+}
+
+function toggleMulti(el){
+  const was=el.classList.contains('selected');
+  el.classList.toggle('selected',!was);
+  const ic=el.querySelector('.opt-check'); if(ic) ic.textContent=was?'+':'✔';
+}
+
+// ── PLAN SELECTION + HOTMART ──
+let selectedPlanUrl='https://pay.hotmart.com/W106509527P?off=fwdf8r0n';
+let selectedPlanName='28-Day Plan';
+
+function selectPlan(el,url){
+  document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPlanUrl=url;
+  selectedPlanName=el.querySelector('.plan-name').textContent;
+  const val=selectedPlanName.includes('28')?10.54:selectedPlanName.includes('12')?20.75:31.50;
+  if(typeof fbq!=='undefined'){
+    fbq('track','AddToCart',{content_name:selectedPlanName,currency:'USD',value:val,content_category:'fitly_plan'});
+  }
+}
+
+function goHotmart(){
+  if(typeof fbq!=='undefined'){
+    fbq('track','InitiateCheckout',{content_name:selectedPlanName,currency:'USD',num_items:1});
+  }
+  window.open(selectedPlanUrl,'_blank');
+}
+
+function trackEmailAndNext(){
+  const email=document.getElementById('emailVal').value;
+  if(typeof fbq!=='undefined'&&email){
+    fbq('track','Lead',{content_name:'Fitly Quiz Completed EN',value:0,currency:'USD'});
+  }
+  goNext();
+}
+
+// ── UNIT TOGGLE ──
+function toggleUnit(type,unit){
+  if(type==='height'){
+    userData.heightUnit=unit;
+    document.getElementById('heightIn').classList.toggle('active',unit==='in');
+    document.getElementById('heightCm').classList.toggle('active',unit==='cm');
+    document.getElementById('heightUnit').textContent=unit;
+    const v=document.getElementById('heightVal'),s=document.getElementById('heightSlider');
+    if(unit==='in'){v.min=39;v.max=87;s.min=39;s.max=87;const cv=userData.height;v.value=cv?Math.round(cv):65;s.value=v.value;}
+    else{v.min=100;v.max=220;s.min=100;s.max=220;const cv=userData.height;v.value=cv?Math.round(cv*2.54):165;s.value=v.value;}
+  } else if(type==='weight'){
+    userData.weightUnit=unit;
+    document.getElementById('weightLbs').classList.toggle('active',unit==='lbs');
+    document.getElementById('weightKg').classList.toggle('active',unit==='kg');
+    document.getElementById('weightUnit').textContent=unit;
+    const v=document.getElementById('weightVal'),s=document.getElementById('weightSlider');
+    if(unit==='lbs'){v.min=66;v.max=440;s.min=66;s.max=440;const cv=userData.weight;v.value=cv?Math.round(cv):154;s.value=v.value;}
+    else{v.min=30;v.max=200;s.min=30;s.max=200;const cv=userData.weight;v.value=cv?Math.round(cv/2.205):70;s.value=v.value;}
+    updateBMI();
+  } else if(type==='ideal'){
+    userData.idealUnit=unit;
+    document.getElementById('idealLbs').classList.toggle('active',unit==='lbs');
+    document.getElementById('idealKg').classList.toggle('active',unit==='kg');
+    document.getElementById('idealUnit').textContent=unit;
+    const v=document.getElementById('idealVal'),s=document.getElementById('idealSlider');
+    if(unit==='lbs'){v.min=66;v.max=440;s.min=66;s.max=440;const cv=userData.ideal;v.value=cv?Math.round(cv):132;s.value=v.value;}
+    else{v.min=30;v.max=200;s.min=30;s.max=200;const cv=userData.ideal;v.value=cv?Math.round(cv/2.205):60;s.value=v.value;}
+    updateIdeal();
+  }
+}
+
+// ── BMI ──
+function updateBMI(){
+  const hRaw=+document.getElementById('heightVal').value||65;
+  const wRaw=+document.getElementById('weightVal').value||154;
+  userData.height=hRaw; userData.weight=wRaw;
+  const hM=userData.heightUnit==='in'?hRaw*0.0254:hRaw/100;
+  const wKg=userData.weightUnit==='lbs'?wRaw/2.205:wRaw;
+  if(!hM||!wKg) return;
+  const bmi=wKg/(hM*hM);
+  let cat='',desc='';
+  if(bmi<18.5){cat='Underweight';desc='You are below the healthy range. The program will help you maintain a healthy weight.';}
+  else if(bmi<25){cat='Normal';desc='Maintaining healthy habits and staying active can be part of a balanced lifestyle.';}
+  else if(bmi<30){cat='Overweight';desc='Small lifestyle changes can make a big difference in your health.';}
+  else{cat='Obese';desc='The program is designed to support you on your journey to a healthier weight.';}
+  const lbl=document.getElementById('bmiLabel');
+  const dsc=document.getElementById('bmiDesc');
+  if(lbl) lbl.textContent='Your BMI is '+bmi.toFixed(1)+' — '+cat;
+  if(dsc) dsc.textContent=desc;
+}
+
+function updateIdeal(){
+  const wRaw=+document.getElementById('weightVal').value||154;
+  const iRaw=+document.getElementById('idealVal').value||132;
+  userData.ideal=iRaw;
+  const wKg=userData.weightUnit==='lbs'?wRaw/2.205:wRaw;
+  const iKg=userData.idealUnit==='lbs'?iRaw/2.205:iRaw;
+  const pct=Math.round(((wKg-iKg)/wKg)*100);
+  const lbl=document.getElementById('idealLabel');
+  if(lbl&&pct>0) lbl.textContent='IMPROVE HEALTH: lose '+pct+'% of your weight';
+}
+
+// ── PROFILE SCREEN 30 ──
+function renderProfile(){
+  const hRaw=+document.getElementById('heightVal').value||65;
+  const wRaw=+document.getElementById('weightVal').value||154;
+  const hM=userData.heightUnit==='in'?hRaw*0.0254:hRaw/100;
+  const wKg=userData.weightUnit==='lbs'?wRaw/2.205:wRaw;
+  const bmi=wKg/(hM*hM);
+  const r=bmi.toFixed(1);
+  const pct=Math.min(Math.max(((bmi-15)/25)*100,2),98);
+  const mk=document.getElementById('imcMarker');
+  const bb=document.getElementById('imcBubble');
+  if(mk) mk.style.left=pct+'%';
+  if(bb){bb.style.left=pct+'%';bb.textContent='Your BMI is '+r;}
+  let tag='',title='',text='';
+  if(bmi<18.5){tag='Underweight – '+r;title='Maintaining a healthy weight is your goal';text='The program will help you build healthy habits.';}
+  else if(bmi<25){tag='Normal – '+r;title='Good starting BMI to achieve a fit body';text='Great job! Every step toward a healthier lifestyle counts.';}
+  else if(bmi<30){tag='Overweight – '+r;title='The program is ready to help you';text='With small consistent changes, you will see results in 28 days.';}
+  else{tag='Obese – '+r;title='Your transformation starts now';text='The program adapts to you to maximize safe and sustainable results.';}
+  document.getElementById('bmiTag').textContent=tag;
+  document.getElementById('greenBoxTitle').textContent=title;
+  document.getElementById('greenBoxText').textContent=text;
+  const name=document.getElementById('nameVal')?document.getElementById('nameVal').value:'';
+  if(name) document.getElementById('profileTitle').textContent='This is your wellness profile, '+name;
+}
+
+// ── LOADER ──
+function startLoader(){
+  let pct=0;
+  const arc=document.getElementById('circleArc');
+  const pe=document.getElementById('loaderPct');
+  const C=427.26;
+  const iv=setInterval(()=>{
+    pct+=Math.random()*3+1;
+    if(pct>=100){pct=100;clearInterval(iv);setTimeout(goNext,600);}
+    arc.style.strokeDashoffset=C*(1-pct/100);
+    pe.textContent=Math.round(pct)+'%';
+  },60);
+}
+
+showScreen(1);
+updateBMI();
+</script>
+</body>
+</html>
